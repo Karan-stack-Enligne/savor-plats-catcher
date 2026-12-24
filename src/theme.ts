@@ -1,6 +1,6 @@
 import { createTheme } from "@mui/material/styles";
 
-const displayFont = '"Sora", "Figtree", system-ui, sans-serif';
+const displayFont = '"DM Serif Display", Georgia, serif';
 const bodyFont = '"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif';
 
 /**
@@ -12,29 +12,29 @@ export const theme = createTheme({
   colorSchemes: {
     light: {
       palette: {
-        primary: { main: "#2B56E0", contrastText: "#FFFFFF" },
-        secondary: { main: "#F28A2E", contrastText: "#1B1300" },
-        background: { default: "#F2F5FB", paper: "#FFFFFF" },
-        text: { primary: "#0F1B33", secondary: "#55627D" },
-        divider: "rgba(15, 27, 51, 0.10)",
+        primary: { main: "#AF482B", contrastText: "#FFFFFF" },
+        secondary: { main: "#687D56", contrastText: "#FFFFFF" },
+        background: { default: "#FAF8F4", paper: "#FFFFFF" },
+        text: { primary: "#292C25", secondary: "#72766C" },
+        divider: "rgba(41, 44, 37, 0.12)",
       },
     },
     dark: {
       palette: {
-        primary: { main: "#8FB2FF", contrastText: "#07122B" },
-        secondary: { main: "#FFB265", contrastText: "#241300" },
-        background: { default: "#0A1120", paper: "#121B2E" },
-        text: { primary: "#EEF3FF", secondary: "#9DABC6" },
-        divider: "rgba(238, 243, 255, 0.12)",
+        primary: { main: "#F3AA8B", contrastText: "#2B170F" },
+        secondary: { main: "#B0C29C", contrastText: "#182312" },
+        background: { default: "#1B201B", paper: "#242B24" },
+        text: { primary: "#F8F3EA", secondary: "#B3BCAD" },
+        divider: "rgba(248, 243, 234, 0.12)",
       },
     },
   },
   shape: { borderRadius: 16 },
   typography: {
     fontFamily: bodyFont,
-    h1: { fontFamily: displayFont, fontWeight: 600, fontSize: "4.5rem", lineHeight: 1 },
-    h2: { fontFamily: displayFont, fontWeight: 600, fontSize: "1.75rem", lineHeight: 1.2 },
-    h3: { fontFamily: displayFont, fontWeight: 600, fontSize: "1.125rem", lineHeight: 1.3 },
+    h1: { fontFamily: displayFont, fontWeight: 400, fontSize: "4.5rem", lineHeight: 1 },
+    h2: { fontFamily: displayFont, fontWeight: 400, fontSize: "1.9rem", lineHeight: 1.2 },
+    h3: { fontFamily: displayFont, fontWeight: 400, fontSize: "1.5rem", lineHeight: 1.3 },
     h6: { fontFamily: displayFont, fontWeight: 600, fontSize: "1.125rem" },
     subtitle1: { fontWeight: 600 },
     subtitle2: { fontWeight: 600 },

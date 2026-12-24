@@ -27,6 +27,7 @@ export function BottomNav() {
       square
       elevation={0}
       sx={{
+        display: { xs: "block", sm: "none" },
         position: "fixed",
         left: 0,
         right: 0,
@@ -42,11 +43,11 @@ export function BottomNav() {
         value={activeTab(pathname)}
         sx={{ height: BOTTOM_NAV_HEIGHT, maxWidth: 600, mx: "auto", bgcolor: "transparent" }}
       >
-        <BottomNavigationActionLink to="/" value="search" label="Search" icon={<SearchIcon />} />
+        <BottomNavigationActionLink to="/" value="search" label="Discover" icon={<SearchIcon />} />
         <BottomNavigationActionLink
           to="/saved"
           value="saved"
-          label="Saved"
+          label="Favourites"
           icon={<BookmarkIcon />}
         />
         <BottomNavigationActionLink

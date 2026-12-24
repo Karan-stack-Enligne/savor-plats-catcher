@@ -44,13 +44,13 @@ export function useFetch<T>(url: string | null) {
         if (error instanceof HttpError) {
           setState({
             status: "error",
-            message: "The weather service could not answer this request.",
+            message: "The recipe service could not answer this request.",
             httpStatus: error.httpStatus,
           });
         } else if (!navigator.onLine) {
           setState({ status: "error", message: "You are offline. Reconnect and try again." });
         } else {
-          setState({ status: "error", message: "The weather service could not be reached." });
+          setState({ status: "error", message: "The recipe service could not be reached." });
         }
       }
     }

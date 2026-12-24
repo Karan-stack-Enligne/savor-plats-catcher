@@ -1,3 +1,5 @@
+import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
+import { ButtonLink } from "@/components/links";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
@@ -44,16 +46,28 @@ export function ScreenHeader({ title, showBack = false, action }: ScreenHeaderPr
       }}
     >
       <OfflineBanner />
-      <Container maxWidth="sm" disableGutters>
-        <Toolbar sx={{ minHeight: 64, px: showBack ? 1 : 2.5, gap: 0.5 }}>
+      <Container maxWidth="lg" disableGutters>
+        <Toolbar sx={{ minHeight: 64, px: showBack ? 1 : 2.5, gap: 1 }}>
           {showBack ? (
             <IconButton onClick={goBack} aria-label="Go back" color="inherit">
               <ArrowBackIcon />
             </IconButton>
           ) : null}
+          {!showBack && <RestaurantMenuIcon color="primary" />}
           <Typography variant="h6" component="h1" noWrap sx={{ flexGrow: 1, minWidth: 0 }}>
             {title}
           </Typography>
+          <Box sx={{ display: { xs: "none", sm: "flex" }, gap: 1 }}>
+            <ButtonLink to="/" color="inherit">
+              Discover
+            </ButtonLink>
+            <ButtonLink to="/saved" color="inherit">
+              Favourites
+            </ButtonLink>
+            <ButtonLink to="/settings" color="inherit">
+              Settings
+            </ButtonLink>
+          </Box>
           {action ? <Box sx={{ flexShrink: 0, mr: showBack ? 0 : -1.5 }}>{action}</Box> : null}
         </Toolbar>
       </Container>

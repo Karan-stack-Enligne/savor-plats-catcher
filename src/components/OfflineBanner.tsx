@@ -20,7 +20,7 @@ export function OfflineBanner() {
           py: 0.25,
         }}
       >
-        You're offline. Forecasts can't be updated until you reconnect.
+        You're offline. Recipes can't be loaded until you reconnect.
       </Alert>
     </Collapse>
   );

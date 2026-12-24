@@ -1,163 +1,248 @@
-import CloudOffIcon from "@mui/icons-material/CloudOff";
-import SearchOffIcon from "@mui/icons-material/SearchOff";
-import TravelExploreIcon from "@mui/icons-material/TravelExplore";
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import Container from "@mui/material/Container";
-import Skeleton from "@mui/material/Skeleton";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-
-import { citySearchUrl } from "@/api/openMeteo";
-import type { CitySearchResponse } from "@/api/openMeteo";
-import { CityResultList } from "@/components/CityResultList";
-import { ChipLink } from "@/components/links";
+import { useState, type FormEvent } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import SearchIcon from "@mui/icons-material/Search";
+import EastIcon from "@mui/icons-material/East";
+import RestaurantMenu from "@mui/icons-material/RestaurantMenu";
+import {
+  Box,
+  Button,
+  Chip,
+  Container,
+  InputAdornment,
+  Skeleton,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { mealsUrl, recipeHead, recipeQueryError, type MealResponse } from "@/api/recipes";
 import { ScreenHeader } from "@/components/ScreenHeader";
-import { SearchForm } from "@/components/SearchForm";
+import { RecipeCard } from "@/components/RecipeCard";
 import { StateMessage } from "@/components/StateMessage";
-import { useSavedCities } from "@/context/SavedCitiesContext";
 import { useFetch } from "@/hooks/useFetch";
-
-const SUGGESTED_CITIES = ["Montreal", "Vancouver", "Paris", "Tokyo", "Nairobi", "Lima"];
-
 export const Route = createFileRoute("/")({
-  // The search text lives in the URL (/?q=Montreal), so results survive a reload and "back".
-  validateSearch: (search: Record<string, unknown>): { q?: string } => {
-    const q = search["q"];
-    return typeof q === "string" && q.trim() !== "" ? { q: q.trim() } : {};
-  },
-  head: () => ({
-    meta: [
-      { title: "Nimbus — Search a city's weather" },
-      {
-        name: "description",
-        content: "Search any city in the world and open its current weather and 7-day forecast.",
-      },
-      { property: "og:title", content: "Nimbus — Search a city's weather" },
-      {
-        property: "og:description",
-        content: "Search any city in the world and open its current weather and 7-day forecast.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+  validateSearch: (search: Record<string, unknown>): { q?: string; category?: string } => ({
+    ...(typeof search["q"] === "string" && search["q"].trim() ? { q: search["q"].trim() } : {}),
+    ...(typeof search["category"] === "string" && search["category"]
+      ? { category: search["category"] }
+      : {}),
   }),
-  component: SearchScreen,
+  head: () =>
+    recipeHead(
+      "A little inspiration. A delicious discovery.",
+      "Find your next favourite dish. Browse recipes, discover ingredients, and save meals you love.",
+    ),
+  component: RecipeSearch,
 });
-
-function SearchScreen() {
-  const { q } = Route.useSearch();
-  const navigate = useNavigate();
-
+const categories = ["All recipes", "Chicken", "Vegetarian", "Pasta", "Seafood", "Dessert"];
+function RecipeSearch() {
+  const { q = "", category = "" } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [query, setQuery] = useState(q);
+  const [error, setError] = useState<string | null>(null);
+  const { state, retry } = useFetch<MealResponse>(mealsUrl(q, category));
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const message = recipeQueryError(query);
+    setError(message);
+    if (!message) void navigate({ search: { q: query.trim() } });
+  }
   return (
     <>
-      <ScreenHeader title="Nimbus" />
-      <Container maxWidth="sm" component="main" sx={{ py: 3 }}>
-        <Stack spacing={3}>
+      <ScreenHeader title="Savor" />
+      <Container
+        maxWidth="lg"
+        component="main"
+        sx={{ py: { xs: 4, md: 6 }, px: { xs: 2.5, md: 4 } }}
+      >
+        <Box component="section" sx={{ textAlign: "center", maxWidth: 800, mx: "auto", mb: 5 }}>
+          <Chip
+            label="GOOD FOOD. GOOD MOOD."
+            size="small"
+            sx={{
+              bgcolor: "action.selected",
+              color: "primary.main",
+              fontSize: 10,
+              letterSpacing: 2,
+              px: 1,
+              mb: 2.5,
+            }}
+          />
+          <Typography
+            variant="h1"
+            sx={{ fontSize: { xs: "2.8rem", md: "4rem" }, lineHeight: 1.12 }}
+          >
+            A little inspiration.
+            <br />
+            <Box component="span" sx={{ color: "primary.main", fontStyle: "italic" }}>
+              A delicious discovery.
+            </Box>
+          </Typography>
+          <Typography color="text.secondary" sx={{ mt: 2, mb: 3.5, fontSize: 17 }}>
+            Find your next favourite dish, one recipe at a time.
+          </Typography>
+          <Stack
+            component="form"
+            role="search"
+            onSubmit={submit}
+            direction="row"
+            spacing={1}
+            sx={{
+              bgcolor: "background.paper",
+              p: 1,
+              borderRadius: 3,
+              border: 1,
+              borderColor: "divider",
+              maxWidth: 650,
+              mx: "auto",
+            }}
+          >
+            <TextField
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setError(null);
+              }}
+              placeholder="What are you craving? Try chicken, pasta…"
+              fullWidth
+              aria-label="Dish name"
+              error={!!error}
+              slotProps={{
+                htmlInput: { "aria-label": "Dish name", maxLength: 100 },
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon />
+                    </InputAdornment>
+                  ),
+                },
+              }}
+              sx={{ "& fieldset": { border: 0 }, "& input": { py: 1.5 } }}
+            />
+            <Button variant="contained" type="submit" sx={{ minWidth: { xs: 88, sm: 120 } }}>
+              Search <EastIcon sx={{ ml: 1, fontSize: 18, display: { xs: "none", sm: "block" } }} />
+            </Button>
+          </Stack>
+          {error && (
+            <Typography role="alert" color="error" sx={{ mt: 1 }}>
+              {error}
+            </Typography>
+          )}
+          <Stack
+            direction="row"
+            sx={{ justifyContent: "center", flexWrap: "wrap", alignItems: "center", gap: 1, mt: 2 }}
+          >
+            <Typography variant="caption" color="text.secondary">
+              A little nudge:
+            </Typography>
+            {["Chicken", "Pasta", "Salmon"].map((s) => (
+              <Button
+                key={s}
+                size="small"
+                onClick={() => {
+                  setQuery(s);
+                  void navigate({ search: { q: s } });
+                }}
+                sx={{ minHeight: 28, px: 1, color: "text.secondary", textDecoration: "underline" }}
+              >
+                {s}
+              </Button>
+            ))}
+          </Stack>
+        </Box>
+        <Stack
+          direction="row"
+          sx={{ gap: 1, flexWrap: "wrap", pb: 3, borderBottom: 1, borderColor: "divider" }}
+        >
+          {categories.map((c) => (
+            <Chip
+              key={c}
+              label={c}
+              onClick={() => {
+                setQuery("");
+                void navigate({ search: c === "All recipes" ? {} : { category: c } });
+              }}
+              color={
+                (!category && !q && c === "All recipes") || category === c ? "primary" : "default"
+              }
+              variant={
+                (!category && !q && c === "All recipes") || category === c ? "filled" : "outlined"
+              }
+              sx={{ height: 38, px: 1, borderRadius: 2 }}
+            />
+          ))}
+        </Stack>
+        <Stack
+          direction="row"
+          sx={{ alignItems: "center", justifyContent: "space-between", mt: 3.5, mb: 2.5 }}
+        >
           <Box>
-            <Typography variant="h2">Find a forecast</Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-              Search a city to see its weather now and for the next 7 days.
+            <Typography variant="h2">
+              {q
+                ? `Recipes for “${q}”`
+                : category
+                  ? `${category} recipes`
+                  : "A taste of something new"}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+              {q || category
+                ? "Your next favourite could be right here."
+                : "Fresh inspiration for your everyday table."}
             </Typography>
           </Box>
-
-          {/* `key` resets the field when the search in the URL changes (e.g. a suggestion chip). */}
-          <SearchForm
-            key={q ?? ""}
-            initialQuery={q ?? ""}
-            onSearch={(query) => void navigate({ to: "/", search: { q: query } })}
-          />
-
-          {q ? <SearchResults query={q} /> : <Suggestions />}
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ display: { xs: "none", sm: "block" } }}
+          >
+            {state.status === "success"
+              ? `${state.data.meals?.length ?? 0} recipes to explore`
+              : "Finding inspiration…"}
+          </Typography>
         </Stack>
+        {state.status === "error" ? (
+          <StateMessage
+            icon={<RestaurantMenu />}
+            title="Recipes couldn’t be loaded"
+            description={state.message}
+            action={<Button onClick={retry}>Try again</Button>}
+          />
+        ) : state.status !== "success" ? (
+          <Box
+            aria-label="Loading recipes"
+            aria-busy="true"
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" },
+              gap: 3,
+            }}
+          >
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <Skeleton key={i} variant="rounded" height={360} />
+            ))}
+          </Box>
+        ) : !state.data.meals?.length ? (
+          <StateMessage
+            icon={<RestaurantMenu />}
+            title="No recipes found"
+            description="Try another dish name, like chicken, pasta, or soup."
+          />
+        ) : (
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)" },
+              gap: 3,
+            }}
+          >
+            {state.data.meals.map((meal, i) => (
+              <RecipeCard key={meal.idMeal} meal={meal} priority={i === 0} />
+            ))}
+          </Box>
+        )}
+        <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center", mt: 6 }}>
+          Made for the joy of cooking. Recipes by TheMealDB.
+        </Typography>
       </Container>
     </>
-  );
-}
-
-function Suggestions() {
-  return (
-    <Stack spacing={1.5} component="section" aria-labelledby="suggestions-title">
-      <Typography variant="overline" color="text.secondary" id="suggestions-title" component="h2">
-        Popular searches
-      </Typography>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-        {SUGGESTED_CITIES.map((city) => (
-          <ChipLink
-            key={city}
-            to="/"
-            search={{ q: city }}
-            label={city}
-            variant="outlined"
-            sx={{ height: 44, borderRadius: 22, px: 1, fontSize: "0.9375rem" }}
-          />
-        ))}
-      </Box>
-      <StateMessage
-        icon={<TravelExploreIcon />}
-        title="Where to?"
-        description="Type a city name above, or pick one of the popular searches."
-      />
-    </Stack>
-  );
-}
-
-function SearchResults({ query }: { query: string }) {
-  const { state, retry } = useFetch<CitySearchResponse>(citySearchUrl(query));
-  const { isSaved } = useSavedCities();
-
-  if (state.status === "idle" || state.status === "loading") {
-    return (
-      <Card aria-busy="true" aria-label="Searching cities">
-        {[0, 1, 2, 3].map((row) => (
-          <Stack key={row} direction="row" spacing={2} sx={{ alignItems: "center", p: 2 }}>
-            <Skeleton variant="circular" width={40} height={40} />
-            <Box sx={{ flexGrow: 1 }}>
-              <Skeleton width="50%" />
-              <Skeleton width="70%" />
-            </Box>
-          </Stack>
-        ))}
-      </Card>
-    );
-  }
-
-  if (state.status === "error") {
-    return (
-      <StateMessage
-        tone="error"
-        icon={<CloudOffIcon />}
-        title="Search didn't work"
-        description={state.message}
-        action={
-          <Button variant="contained" onClick={retry}>
-            Try again
-          </Button>
-        }
-      />
-    );
-  }
-
-  const cities = state.data.results ?? [];
-
-  if (cities.length === 0) {
-    return (
-      <StateMessage
-        icon={<SearchOffIcon />}
-        title="No results"
-        description={`No city matches “${query}”. Check the spelling or try a bigger city nearby.`}
-      />
-    );
-  }
-
-  return (
-    <Stack spacing={1.5} component="section" aria-labelledby="results-title">
-      <Typography variant="overline" color="text.secondary" id="results-title" component="h2">
-        {cities.length} {cities.length === 1 ? "result" : "results"} for “{query}”
-      </Typography>
-      <CityResultList cities={cities} isSaved={isSaved} />
-    </Stack>
   );
 }
